@@ -18,17 +18,28 @@ jobs:
       - name: Check out installer files
         uses: actions/checkout@v4
 
-      - name: Publish individual installer downloads
+      - name: Publish and name the individual installer downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release v1.0.0 já existe; nenhum arquivo será duplicado."
-            exit 0
+          if ! gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v1.0.0 \
+              "Férias na Senzala - Mine Original.bat" \
+              "Férias na Senzala - TLauncher.bat" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Férias na Senzala - Instaladores" \
+              --notes "Downloads individuais dos instaladores do modpack Férias na Senzala. Não é necessário baixar um ZIP."
           fi
-          gh release create v1.0.0 \
-            "Férias na Senzala - Mine Original.bat" \
-            "Férias na Senzala - TLauncher.bat" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Férias na Senzala - Instaladores" \
-            --notes "Downloads individuais dos instaladores do modpack Férias na Senzala. Não é necessário baixar um ZIP."
+
+          release_json="repos/$GITHUB_REPOSITORY/releases/tags/v1.0.0"
+          mine_id="$(gh api "$release_json" --jq '.assets[] | select(.name=="Ferias.na.Senzala.-.Mine.Original.bat").id')"
+          tlauncher_id="$(gh api "$release_json" --jq '.assets[] | select(.name=="Ferias.na.Senzala.-.TLauncher.bat").id')"
+
+          if [ -n "$mine_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$mine_id" \
+              -f "name=Férias na Senzala - Mine Original.bat" >/dev/null
+          fi
+          if [ -n "$tlauncher_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$tlauncher_id" \
+              -f "name=Férias na Senzala - TLauncher.bat" >/dev/null
+          fi
