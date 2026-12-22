@@ -26,23 +26,23 @@ jobs:
           cp "Férias na Senzala - Mine Original.bat" "Ferias.na.Senzala.-.Mine.Original.bat"
           cp "Férias na Senzala - TLauncher.bat" "Ferias.na.Senzala.-.TLauncher.bat"
 
-          NOTES="Permite copiar o caminho C:\\Users\\%USERNAME%\\AppData\\Roaming\\.minecraft, com expansão automática da variável do usuário. Mantém diretório persistente (ENTER confirma; BACKSPACE permite editar) e tentativas adicionais com validação nos downloads de Java 21, NeoForge e Packwiz Bootstrap. Mantém a correção da detecção do Java 21 no PowerShell 5.1."
+          NOTES="Corrige a validação do caminho com variáveis de ambiente: o CMD não interfere mais no comando PowerShell. Permite copiar C:\\Users\\%USERNAME%\\AppData\\Roaming\\.minecraft. Mantém diretório persistente (ENTER confirma; BACKSPACE permite editar), tentativas adicionais nos downloads e a correção da detecção do Java 21 no PowerShell 5.1."
 
-          if gh release view v1.0.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v1.0.3 \
+          if gh release view v1.0.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1.0.4 \
               "Ferias.na.Senzala.-.Mine.Original.bat" \
               "Ferias.na.Senzala.-.TLauncher.bat" \
               --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit v1.0.3 \
+            gh release edit v1.0.4 \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Férias na Senzala - Instaladores v1.0.3" \
+              --title "Férias na Senzala - Instaladores v1.0.4" \
               --notes "$NOTES"
           else
-            gh release create v1.0.3 \
+            gh release create v1.0.4 \
               "Ferias.na.Senzala.-.Mine.Original.bat" \
               "Ferias.na.Senzala.-.TLauncher.bat" \
               --repo "$GITHUB_REPOSITORY" \
               --target main \
-              --title "Férias na Senzala - Instaladores v1.0.3" \
+              --title "Férias na Senzala - Instaladores v1.0.4" \
               --notes "$NOTES"
           fi
