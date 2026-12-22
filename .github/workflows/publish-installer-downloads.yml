@@ -18,20 +18,17 @@ jobs:
       - name: Check out installer files
         uses: actions/checkout@v4
 
-      - name: Publish and name the individual installer downloads
+      - name: Publish corrected individual installer downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create v1.0.0 \
-              "Férias na Senzala - Mine Original.bat" \
-              "Férias na Senzala - TLauncher.bat" \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "Férias na Senzala - Instaladores" \
-              --notes "Downloads individuais dos instaladores do modpack Férias na Senzala. Não é necessário baixar um ZIP."
-          fi
+          cp "Férias na Senzala - Mine Original.bat" "Ferias.na.Senzala.-.Mine.Original.bat"
+          cp "Férias na Senzala - TLauncher.bat" "Ferias.na.Senzala.-.TLauncher.bat"
 
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/assets/922597745" \
-            -f "name=Férias na Senzala - Mine Original.bat" >/dev/null
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/assets/922597746" \
-            -f "name=Férias na Senzala - TLauncher.bat" >/dev/null
+          gh release create v1.0.1 \
+            "Ferias.na.Senzala.-.Mine.Original.bat" \
+            "Ferias.na.Senzala.-.TLauncher.bat" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target main \
+            --title "Férias na Senzala - Instaladores v1.0.1" \
+            --notes "Corrige a verificação do Java 21 no Windows PowerShell 5.1. Downloads individuais dos instaladores, sem ZIP."
