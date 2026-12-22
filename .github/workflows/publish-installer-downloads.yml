@@ -22,6 +22,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v1.0.0 já existe; nenhum arquivo será duplicado."
+            exit 0
+          fi
           gh release create v1.0.0 \
             "Férias na Senzala - Mine Original.bat" \
             "Férias na Senzala - TLauncher.bat" \
