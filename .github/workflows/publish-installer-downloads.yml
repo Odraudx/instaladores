@@ -1,0 +1,29 @@
+name: Publish individual BAT downloads
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-installer-downloads.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out installer files
+        uses: actions/checkout@v4
+
+      - name: Publish individual installer downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 \
+            "Férias na Senzala - Mine Original.bat" \
+            "Férias na Senzala - TLauncher.bat" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Férias na Senzala - Instaladores" \
+            --notes "Downloads individuais dos instaladores do modpack Férias na Senzala. Não é necessário baixar um ZIP."
