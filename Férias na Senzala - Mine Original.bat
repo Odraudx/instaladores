@@ -65,17 +65,35 @@ echo Java selecionado:
 "%JAVA_EXE%" -version
 echo.
 
-echo.
-set /p "GAME_DIR=Digite o diretorio de jogo configurado no Minecraft Launcher: "
 
-if not defined GAME_DIR (
-    echo ERRO: Nenhum diretorio informado.
+set "GAME_DIR_SAVE_FILE=%LOCALAPPDATA%\FeriasNaSenzala\game-directory-mine-original.txt"
+set "GAME_DIR_OUTPUT_FILE=%TEMP%\FeriasNaSenzala-game-dir-%RANDOM%-%RANDOM%.txt"
+if exist "%GAME_DIR_OUTPUT_FILE%" del /q "%GAME_DIR_OUTPUT_FILE%" >nul 2>&1
+
+echo.
+echo ============================================
+echo   DIRETORIO DE JOGO
+echo ============================================
+echo.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; try { $saveFile=$env:GAME_DIR_SAVE_FILE; $outputFile=$env:GAME_DIR_OUTPUT_FILE; $saved=''; if (Test-Path -LiteralPath $saveFile) { $saved=[IO.File]::ReadAllText($saveFile).TrimEnd([char[]]@([char]13,[char]10)) }; if ([string]::IsNullOrWhiteSpace($saved)) { $buffer=Read-Host 'Digite o diretorio de jogo configurado no Minecraft Launcher' } else { Write-Host 'Diretorio salvo anteriormente para o Minecraft Launcher:'; Write-Host 'Pressione ENTER para confirmar ou use BACKSPACE para apagar e editar o caminho.'; [Console]::Write('Diretorio: '); $buffer=$saved; [Console]::Write($buffer); while ($true) { $key=[Console]::ReadKey($true); if ($key.Key -eq [ConsoleKey]::Enter) { [Console]::WriteLine(); break }; if ($key.Key -eq [ConsoleKey]::Backspace) { if ($buffer.Length -gt 0) { $buffer=$buffer.Substring(0,$buffer.Length-1); [Console]::Write([char]8); [Console]::Write(' '); [Console]::Write([char]8) }; continue }; if (-not [char]::IsControl($key.KeyChar)) { $buffer += $key.KeyChar; [Console]::Write($key.KeyChar) } } }; $buffer=$buffer.Trim().Trim([char]34); if ([string]::IsNullOrWhiteSpace($buffer)) { throw 'Nenhum diretorio foi informado.' }; $resolved=[IO.Path]::GetFullPath($buffer); $parent=Split-Path -Parent $saveFile; if (!(Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }; [IO.File]::WriteAllText($saveFile,$resolved,(New-Object System.Text.UTF8Encoding($false))); [IO.File]::WriteAllText($outputFile,$resolved,(New-Object System.Text.UTF8Encoding($false))); Write-Host ('Diretorio salvo para as proximas execucoes: '+$resolved); exit 0 } catch { Write-Host ('ERRO ao selecionar o diretorio: '+$_.Exception.Message) -ForegroundColor Red; exit 1 }"
+if errorlevel 1 (
+    echo.
+    echo ERRO: Nao foi possivel selecionar ou salvar o diretorio do jogo.
     pause
     exit /b 1
 )
-
-set "GAME_DIR=%GAME_DIR:"=%"
-for %%I in ("%GAME_DIR%") do set "GAME_DIR=%%~fI"
+if not exist "%GAME_DIR_OUTPUT_FILE%" (
+    echo ERRO: O diretorio selecionado nao foi retornado corretamente.
+    pause
+    exit /b 1
+)
+set /p "GAME_DIR="<"%GAME_DIR_OUTPUT_FILE%"
+del /q "%GAME_DIR_OUTPUT_FILE%" >nul 2>&1
+if not defined GAME_DIR (
+    echo ERRO: Nenhum diretorio foi informado.
+    pause
+    exit /b 1
+)
 
 if not exist "%GAME_DIR%\." mkdir "%GAME_DIR%"
 if errorlevel 1 (
